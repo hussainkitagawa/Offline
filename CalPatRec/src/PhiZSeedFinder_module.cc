@@ -161,6 +161,9 @@ namespace mu2e {
       // helix candidates: study options, all off by default
       fhicl::Atom<bool>            helixRecoverHits       {Name("helixRecoverHits"   )     , Comment("helix: add time-cluster hits close to the helix (circle and phi-z pulls < helixRecoverMaxPull, one per face), refit, repeat"), false };
       fhicl::Atom<double>          helixRecoverMaxPull    {Name("helixRecoverMaxPull")     , Comment("helixRecoverHits: max |pull| to the circle and to the phi-z line"), 3.0 };
+      fhicl::Atom<bool> projectedXY {Name("projectedXY"), Comment("use projected radial variance"), false};
+      fhicl::Atom<bool> smoothPhi {Name("smoothPhi"), Comment("add constant variance for all phi hits"), false};
+      fhicl::Atom<double> mergeChi2Limit {Name("mergeChi2Limit"), Comment("maximum chi2/ndf in either merge fit"), -1.};
       fhicl::Atom<int>             helixSplitMerged       {Name("helixSplitMerged"   )     , Comment("1: pre-merge segments of a merged segment whose helix fails are tried as helices; 2: of every merged segment"), 0 };
       fhicl::Atom<bool>            helixCircleRetry       {Name("helixCircleRetry"   )     , Comment("helix failing the chi2 cuts: refit with the target constraint forced (sigma helixTargetSigma, 100, 50 mm)"), false };
       fhicl::Atom<bool>            helixCleanupAfterTarget{Name("helixCleanupAfterTarget") , Comment("after the target-constrained circle refit: drop the hit of largest circle pull while chi2/ndf > helixMaxChi2XY"), false };
@@ -366,6 +369,9 @@ namespace mu2e {
     segParams.helixTurnScanMaxSlope   = config().helixTurnScanMaxSlope();
     segParams.helixPhiSlopeMin        = config().helixPhiSlopeMin();
     _finder = new PhiZSeedFinderAlg(&_data, _debugLevel_fcl, segParams);
+    _finder->projectedXY = config().projectedXY();
+    _finder->smoothPhi = config().smoothPhi();
+    _finder->mergeChi2Limit = config().mergeChi2Limit();
     _testOrderPrinted = 0;
     _data.chCollTag       = _chCollTag_fcl;
     _data.tcCollTag       = _tcCollTag_fcl;

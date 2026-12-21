@@ -2614,7 +2614,11 @@ bool PhiZSeedFinderAlg::evaluateMergePair(const std::vector<PhiZHit>& segRef,
     }
   }
 
-  cand.okFit = true;     // no absolute quality cut at this stage
+  if (mergeChi2Limit > 0.0 &&
+      (!(cand.chi2ndf_phiz <= mergeChi2Limit) || !(cand.chi2ndf_circle <= mergeChi2Limit))) {
+    return reject("merged segment exceeds chi-square limit");
+  }
+  cand.okFit = true;
   cand.valid = true;
 
   cand.mergedHits = merged;
@@ -3157,6 +3161,7 @@ double PhiZSeedFinderAlg::computeCircleError2(int hitIndice, double xC, double y
   double costh2 = dxn * dxn / (dx * dx + dy * dy);
   double sinth2 = 1 - costh2;
   double circleError2 = _data->chcol->at(hitIndice).wireVar() * sinth2 + transVar * costh2;
+  if (projectedXY) return std::max(1.e-8, circleError2 / 1.1);
   //parameters for debug mode
   double deltaR = std::abs(rC - std::sqrt((x - xC) * (x - xC) + (y - yC) * (y - yC)));
   double wireErr = _data->chcol->at(hitIndice).wireRes();
@@ -3238,7 +3243,7 @@ void PhiZSeedFinderAlg::computeHelixPhi(int hitIndice, double xC, double yC, dou
   deltaS2 = projWireErr * projWireErr + projTransErr * projTransErr;
   helixPhiError2 = deltaS2 / (X * X + Y * Y);
   double constant = 0.01;
-  if(helixPhiError2 < 0.01) helixPhiError2 = helixPhiError2 + constant;
+  if (smoothPhi || helixPhiError2 < 0.01) helixPhiError2 += constant;
 }
 
 

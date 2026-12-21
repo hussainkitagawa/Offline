@@ -104,6 +104,9 @@ namespace mu2e {
 // data members
 //-----------------------------------------------------------------------------
     Data_t*         _data;
+    bool projectedXY = false;
+    bool smoothPhi = false;
+    double mergeChi2Limit = -1.;
 
     // members ending in "_fcl" hold values of fcl parameters (here: of the PhiZSeedFinder module)
     int             _debugLevel_fcl;      // debugLevel of the module (fcl)
