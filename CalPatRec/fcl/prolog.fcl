@@ -327,6 +327,69 @@ CalPatRec : { @table::CalPatRec
                 }
             }
         }
+#------------------------------------------------------------------------------
+        PhiZSeedFinder : { module_type:PhiZSeedFinder
+            chCollTag                   : "makePH"              ## input CH coll
+            tcCollTag                   : "TZClusterFinder"
+            doSingleOutput              : true
+            testOrder                   : 0
+
+            debugLevel                  : 0                     ## printout of the module and of PhiZSeedFinderAlg
+            Helicities                  : [-1,1]
+#
+# segment search step00 - step03 (phi-z line fits, phi wrapping is handled in all fits)
+#
+# Plan A (default): the phi error of each hit comes from the ComboHit resolutions (sigmaPhi);
+#                   the fits are weighted with 1/sigmaPhi^2; cuts on pull = |residual|/sigmaPhi
+#                   and on chi2/ndf
+# Plan B          : every hit gets the same phi error (tripletCommonPhiError and
+#                   extensionCommonPhiError, in rad, e.g. 0.1); the fits are plain fits;
+#                   pull < 3 is |residual| < 0.30, chi2/ndf < 3 is RMS < 0.173, chi2/ndf < 3.61 is RMS < 0.19.
+#                   To switch to Plan B (|residual| < 0.30, RMS < 0.173) set both common errors to 0.1:
+#                      physics.producers.PhiZSeedFinder.tripletCommonPhiError   : 0.1
+#                      physics.producers.PhiZSeedFinder.extensionCommonPhiError : 0.1
+#                   (|residual| < 0.40: also set tripletMaxPull and extensionMaxPull to 4.0)
+#
+            tripletSeedMaxDphi          : 2.0                   ## step00: seed (station n, n-2) rejected if |dphi| >= this [rad]
+            tripletSeedWindow           : 0.4                   ## step00: first hit collection around the seed line, |residual| < this [rad]
+            tripletMaxIterations        : 5                     ## step00: fit and re-collect until the hit set is stable, at most this many times
+            tripletMinHits              : 5                     ## step00: minimum number of hits (3 stations are always required)
+            tripletMaxSlope             : 5.0e-3                ## step00: |dphi/dz| <= this [rad/mm]
+            tripletMaxChi2NDF           : 3.0                   ## step00: chi2/ndf < this (Plan B: (RMS/error)^2, 3.61 is RMS < 0.19 for error 0.1)
+            tripletMaxPull              : 3.0                   ## step00: hit collection, |residual|/error < this (Plan B: |residual| < this*error)
+            tripletCommonPhiError       : 0.0                   ## step00, step01: 0 = Plan A, > 0 = Plan B (common phi error [rad])
+            pairSearch                  : false                 ## step00: also search the station pair (n, n-1), competing in step01
+            pairSeedMaxDphi             : 1.0                   ## step00 (pairSearch): seed (station n, n-1) rejected if |dphi| >= this [rad]
+            pairMaxChi2NDF              : 3.0                   ## step00 (pairSearch): chi2/ndf < this for the 2-station candidates
+            pairLowerVeto               : false                 ## step01 (pairSearch): lower pair (n-1, n-2) competes as a veto only
+            extensionMaxPull            : 3.0                   ## step02, step03: added hits |residual|/error < this
+            extensionCommonPhiError     : 0.0                   ## step02, step03: 0 = Plan A, > 0 = Plan B (common phi error [rad])
+            extensionUpContinuous       : false                 ## step03: extend upstream while hits are added (false: station+1 only)
+            extensionDropOutlier        : true                  ## step03: drop the hit of largest leave-one-out pull if the line without it adds more hits
+            extensionDropMinPull        : 2.0                   ## step03 (extensionDropOutlier): leave-one-out |pull| of that hit > this
+            extensionDropMinGain        : 2                     ## step03 (extensionDropOutlier): the line without the hit adds >= this many more hits
+            helixMaxChi2XY              : 5.0                   ## final helix selection: chi2/ndf of the circle (XY) <= this
+            helixMaxChi2ZPhi            : 5.0                   ## final helix selection: chi2/ndf of the phi-z line <= this
+            helixMinHits                : 10                    ## final helix selection: number of ComboHits >= this
+            helixCircleCleanup          : true                  ## helix fit: circle clean-up as in the merge (drop hits while chi2/ndf > 5, > 10 hits)
+            helixRangeCheck             : false                 ## helix circle (e): d+R <= helixMaxDplusR and d-R <= helixMaxDminusR, else refit
+            helixMaxDplusR              : 720.                  ## helix circle (e): max d+R [mm]
+            helixMaxDminusR             : 250.                  ## helix circle (e): max d-R [mm]
+            helixPhiSlopeCheck          : false                 ## helix circle (f): phase slope sign = tracker-phi slope sign, else refit
+            helixPhiSlopeMin            : 2.0e-4                ## helix circle (f): min |tracker dphi/dz| of a segment used [rad/mm]
+            helixTargetConstraint       : true                  ## helix circle (g): refit the circle with the axis point (0, 0) as a pseudo-hit (as AgnosticHelixFinder useStoppingTarget)
+            helixTargetSigma            : 200.                  ## helix circle (g): error of the target pseudo-hit [mm]
+#
+# collectLeftover: after the segments of a time cluster, (a) helix candidates from the hits not used by the
+# output helices (PhiZLeftoverSearch: circle from hit pairs + axis point, dphi/dz scan, one hit per face),
+# (b) fitted and cut as the segments. No calorimeter. The other parameters (mode, bin, circleTol, phiTol, ...)
+# have the defaults of PhiZLeftoverSearch::Config.
+#
+            collectLeftover             : { enable : false }    ## true: search helices in the leftover hits
+            helixPairTimeSelection      : false                 ## true: keep an output helix only if another one has |dt0| <= helixPairTimeWindow (THelixAna / MultiHelixFilter)
+            helixPairTimeWindow         : 80.                   ## (helixPairTimeSelection) max |dt0| of a helix pair [ns]
+            helixPairKeepSingle         : true                  ## (helixPairTimeSelection) no pair in time: keep the helix with the most ComboHits
+        }
     }
 #------------------------------------------------------------------------------
 # no separate hit flag collections any longer, hit flags are stored
