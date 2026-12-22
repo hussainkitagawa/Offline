@@ -1,0 +1,11 @@
+# 1BB SplitPhi. Include after defining physics.producers.PhiZSeedFinder.
+# Revisit every pre-merge segment and recover nearby hits on the fitted helix.
+physics.producers.PhiZSeedFinder.helixRecoverHits : true
+physics.producers.PhiZSeedFinder.collectLeftover.enable : false
+physics.producers.PhiZSeedFinder.leftoverTCs : false
+physics.producers.PhiZSeedFinder.helixSplitMerged : 2
+
+# Keep the wire-intersection XY error. Add 0.01 rad^2 to every phi variance.
+physics.producers.PhiZSeedFinder.projectedXY : false
+physics.producers.PhiZSeedFinder.smoothPhi : true
+physics.producers.PhiZSeedFinder.mergeChi2Limit : -1.0

@@ -1,0 +1,6 @@
+# Initial 1BB baseline. Include after defining physics.producers.PhiZSeedFinder.
+# The original finder uses wire intersections and the thresholded phi variance.
+physics.producers.PhiZSeedFinder.helixRecoverHits : false
+physics.producers.PhiZSeedFinder.collectLeftover.enable : false
+physics.producers.PhiZSeedFinder.leftoverTCs : false
+physics.producers.PhiZSeedFinder.helixSplitMerged : 0
